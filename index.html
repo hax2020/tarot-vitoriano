@@ -1,68 +1,91 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oráculo Vitoriano</title>
+const SHEET_NAME = "Sessoes";
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
-    rel="stylesheet"
-  />
+function getOrCreateSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(["Nome", "AtualizadoEm", "EstadoJSON"]);
+  }
+  return sheet;
+}
 
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="vintage-overlay" aria-hidden="true"></div>
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-  <div class="app-container">
-    <header class="victorian-header">
-      <p class="eyebrow">Sociedade Hermética</p>
-      <h1 class="main-title">Oráculo Vitoriano</h1>
-      <div class="divider-ornament" aria-hidden="true"></div>
-    </header>
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) || "list";
+    const sheet = getOrCreateSheet_();
+    const rows = sheet.getDataRange().getValues();
 
-    <section class="table-panel" aria-label="Controles da mesa">
-      <div class="table-top-row">
-        <div>
-          <h2 class="section-title">Mesa de Leituras</h2>
-          <p class="section-subtitle">Configure de 1 a 5 jogadores, cada um com sua própria leitura.</p>
-        </div>
+    if (action === "list") {
+      const sessions = [];
+      for (let i = 1; i < rows.length; i++) {
+        if (rows[i][0]) {
+          sessions.push({
+            name: String(rows[i][0]),
+            updatedAt: String(rows[i][1] || "")
+          });
+        }
+      }
+      return jsonResponse_({ ok: true, sessions });
+    }
 
-        <div class="table-actions">
-          <button id="btnAddPlayer" class="btn-primary" type="button">Adicionar Jogador</button>
-          <button id="btnRemovePlayer" class="btn-secondary" type="button">Remover Último</button>
-          <button id="btnClearTable" class="btn-secondary" type="button">Limpar Mesa</button>
-        </div>
-      </div>
+    if (action === "load") {
+      const targetName = String((e.parameter && e.parameter.name) || "").trim();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]).trim() === targetName) {
+          return jsonResponse_({
+            ok: true,
+            name: String(rows[i][0]),
+            updatedAt: String(rows[i][1] || ""),
+            state: JSON.parse(rows[i][2])
+          });
+        }
+      }
+      return jsonResponse_({ ok: false, error: "Sessão não encontrada." });
+    }
 
-      <div class="table-feedback" id="tableFeedback" aria-live="polite"></div>
-    </section>
+    return jsonResponse_({ ok: false, error: "Ação inválida." });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}
 
-    <main id="playersBoard" class="players-board" aria-label="Leituras dos jogadores"></main>
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    if (payload.action !== "save") {
+      return jsonResponse_({ ok: false, error: "Ação inválida." });
+    }
 
-    <footer class="victorian-footer">
-      <p>Gabinete de Leituras &middot; MDCCCL</p>
-    </footer>
-  </div>
+    const name = String(payload.name || "Sessão Principal").trim();
+    const stateJson = JSON.stringify(payload.state || {});
+    const now = Utilities.formatDate(
+      new Date(),
+      Session.getScriptTimeZone(),
+      "dd/MM/yyyy HH:mm"
+    );
 
-  <div id="manualModal" class="modal-overlay hidden" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
-      <h2 id="manualModalTitle">Inserir Lâmina</h2>
-      <p>Insira um número de <strong>1 a 156</strong>.<br />1–78 = normal, 79–156 = invertida.</p>
+    const sheet = getOrCreateSheet_();
+    const rows = sheet.getDataRange().getValues();
 
-      <input type="number" id="manualCardId" min="1" max="156" value="1" />
+    // Se já existe uma sessão com esse nome, sobrescreve a linha
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim() === name) {
+        sheet.getRange(i + 1, 2, 1, 2).setValues([[now, stateJson]]);
+        return jsonResponse_({ ok: true, name, updatedAt: now });
+      }
+    }
 
-      <div class="modal-actions">
-        <button id="btnConfirmManual" class="btn-primary" type="button">Confirmar</button>
-        <button id="btnCancelManual" class="btn-secondary" type="button">Cancelar</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="data.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+    // Caso contrário, cria uma nova linha
+    sheet.appendRow([name, now, stateJson]);
+    return jsonResponse_({ ok: true, name, updatedAt: now });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}
