@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oráculo Vitoriano — 50 Cartas (Nuvem)</title>
+  <title>Oráculo Vitoriano — Vozes nas Brumas</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,27 +14,23 @@
 
   <style>
     :root {
-      --bg-main: #110e0c;
-      --bg-container: rgba(24, 19, 16, 0.94);
-      --bg-panel: #1f1915;
-      --bg-panel-soft: rgba(198, 156, 75, 0.04);
-      --bg-input: #14100e;
-      --bg-parchment: #efe3ca;
-      --text-main: #eadcc0;
-      --text-soft: #b3a288;
-      --text-muted: #82735d;
-      --border-gold: #c69c4b;
-      --border-gold-soft: rgba(198, 156, 75, 0.35);
-      --border-dark: #090706;
-      --accent-gold: #d4aa58;
-      --accent-gold-bright: #ebd08c;
-      --accent-crimson: #6d1c24;
-      --accent-crimson-hover: #87242e;
-      --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.45);
-      --shadow-heavy: 0 20px 50px rgba(0, 0, 0, 0.72);
-      --font-display: "Cinzel Decorative", "Playfair Display", serif;
-      --font-title: "Playfair Display", serif;
-      --font-text: "Lora", serif;
+      --bg-paper: #e8e2db;
+      --bg-paper-light: #f2ede7;
+      --bg-caramel: #c8986b;
+      --bg-caramel-hover: #b88759;
+      --bg-charcoal: #221f1c;
+      --bg-charcoal-hover: #332e2a;
+      --text-ink: #1a1714;
+      --text-muted: #524a42;
+      --text-on-dark: #d7ab7e;
+      --text-on-dark-bright: #f2e6d8;
+      --border-ink: #1f1c19;
+      --border-soft: rgba(31, 28, 25, 0.25);
+      --shadow-soft: 0 6px 16px rgba(26, 23, 20, 0.12);
+      --shadow-heavy: 0 14px 32px rgba(26, 23, 20, 0.18);
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-title: "Playfair Display", Georgia, serif;
+      --font-text: "Lora", Georgia, serif;
     }
 
     * {
@@ -48,22 +44,26 @@
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
       font-family: var(--font-text);
       line-height: 1.6;
-      padding: 20px;
+      padding: 18px;
       position: relative;
+      /* Textura de papel antigo com pequenos respingos de tinta, como no site Vozes nas Brumas */
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(198, 156, 75, 0.14) 0%, rgba(109, 28, 36, 0.08) 45%, rgba(0, 0, 0, 0.55) 100%),
-        url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.06'/></svg>");
+        radial-gradient(rgba(26, 23, 20, 0.22) 1px, transparent 1.2px),
+        radial-gradient(rgba(26, 23, 20, 0.14) 1px, transparent 1px),
+        url("data:image/svg+xml;utf8,<svg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.055'/></svg>");
+      background-size: 97px 97px, 53px 53px, 240px 240px;
+      background-position: 0 0, 27px 31px, 0 0;
     }
 
     .vintage-overlay {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+      background: radial-gradient(circle at center, transparent 55%, rgba(26, 23, 20, 0.08) 100%);
       z-index: 0;
     }
 
@@ -84,71 +84,67 @@
       z-index: 1;
       max-width: 1440px;
       margin: 0 auto;
-      padding: 40px 32px 32px;
-      background: var(--bg-container);
-      border: 3px double var(--border-gold);
-      box-shadow: var(--shadow-heavy), inset 0 0 60px rgba(0, 0, 0, 0.55);
+      padding: 0;
+      background: rgba(232, 226, 219, 0.92);
+      border: 2px solid var(--border-ink);
+      box-shadow: var(--shadow-heavy);
     }
 
-    .app-container::before {
-      content: "";
-      position: absolute;
-      inset: 9px;
-      border: 1px solid var(--border-gold-soft);
-      pointer-events: none;
-    }
-
+    /* Cabeçalho estilo panfleto vitoriano com linhas duplas e pontinhos */
     .victorian-header {
       text-align: center;
-      margin-bottom: 30px;
+      padding: 34px 28px 26px;
+      border-bottom: 3px double var(--border-ink);
+      background: transparent;
     }
 
     .eyebrow {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-family: var(--font-title);
-      font-size: 0.85rem;
-      letter-spacing: 4px;
+      font-size: 0.84rem;
+      letter-spacing: 3.5px;
       text-transform: uppercase;
-      color: var(--accent-gold);
+      color: var(--text-muted);
     }
 
     .main-title {
       margin: 0;
       font-family: var(--font-display);
-      font-size: clamp(2rem, 4.8vw, 3.5rem);
+      font-size: clamp(2.1rem, 4.6vw, 3.4rem);
       font-weight: 700;
+      font-style: italic;
       line-height: 1.15;
-      letter-spacing: 3px;
-      color: var(--accent-gold-bright);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8), 0 0 24px rgba(198, 156, 75, 0.22);
+      letter-spacing: 1px;
+      color: var(--text-ink);
     }
 
     .divider-ornament {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      width: min(480px, 85%);
-      margin: 18px auto 0;
-      color: var(--border-gold);
-      font-size: 0.9rem;
-      opacity: 0.85;
+      gap: 10px;
+      width: min(460px, 85%);
+      margin: 16px auto 0;
+      color: var(--text-ink);
+      font-size: 0.85rem;
+      letter-spacing: 6px;
     }
 
     .divider-ornament::before,
     .divider-ornament::after {
       content: "";
       flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+      height: 2px;
+      background: var(--border-ink);
     }
 
+    /* Faixa caramelo (como "Dramatis Persona / Atas / Experiência") */
     .table-panel {
-      background: linear-gradient(180deg, rgba(38, 30, 25, 0.95), rgba(26, 21, 18, 0.95));
-      border: 1px solid var(--border-gold-soft);
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), var(--shadow-soft);
-      padding: 24px;
-      margin-bottom: 28px;
+      background: var(--bg-caramel);
+      color: var(--text-ink);
+      border-bottom: 2px solid var(--border-ink);
+      padding: 24px 28px;
+      margin-bottom: 0;
     }
 
     .table-top-row {
@@ -162,13 +158,17 @@
     .section-title {
       margin: 0 0 4px;
       font-family: var(--font-title);
-      font-size: 1.5rem;
-      color: var(--accent-gold-bright);
+      font-size: 1.55rem;
+      font-style: italic;
+      color: var(--text-ink);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 1.5px;
     }
 
     .section-subtitle {
       margin: 0;
-      color: var(--text-soft);
+      color: #2c241d;
       font-size: 0.95rem;
     }
 
@@ -179,53 +179,19 @@
       align-items: center;
     }
 
-    .deck-mode-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-gold-soft);
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      border: 1px solid var(--border-gold-soft);
-      background: var(--bg-input);
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-soft);
-      padding: 8px 14px;
-      font-size: 0.78rem;
-      letter-spacing: 1px;
-    }
-
-    .mode-btn:hover {
-      transform: none;
-      color: var(--accent-gold-bright);
-      background: rgba(198, 156, 75, 0.08);
-    }
-
-    .mode-btn.active {
-      background: var(--accent-crimson);
-      color: var(--text-main);
-    }
-
-
+    /* Faixa escura de controles da nuvem e modo (como a barra "A Cidade / Organizações") */
     .cloud-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-gold-soft);
+      margin: 18px -28px 0;
+      padding: 14px 28px;
+      background: var(--bg-charcoal);
+      color: var(--text-on-dark);
+      border-top: 1px solid var(--border-ink);
+      border-bottom: 1px solid var(--border-ink);
     }
 
     .cloud-group {
@@ -237,9 +203,9 @@
 
     .cloud-input,
     .cloud-select {
-      border: 1px solid var(--border-gold-soft);
-      background: var(--bg-input);
-      color: var(--text-main);
+      border: 1px solid rgba(215, 171, 126, 0.45);
+      background: #171513;
+      color: var(--text-on-dark-bright);
       padding: 8px 12px;
       font-size: 0.9rem;
       font-family: var(--font-text);
@@ -256,27 +222,94 @@
 
     .cloud-input:focus,
     .cloud-select:focus {
-      border-color: var(--accent-gold-bright);
+      border-color: var(--bg-caramel);
+    }
+
+    .cloud-bar .btn-primary {
+      background: var(--bg-caramel);
+      color: var(--text-ink);
+      border-color: var(--bg-caramel);
+    }
+
+    .cloud-bar .btn-primary:hover {
+      background: var(--bg-caramel-hover);
+    }
+
+    .cloud-bar .btn-secondary {
+      background: transparent;
+      color: var(--text-on-dark);
+      border-color: rgba(215, 171, 126, 0.5);
+    }
+
+    .cloud-bar .btn-secondary:hover {
+      background: rgba(215, 171, 126, 0.14);
+      color: var(--text-on-dark-bright);
+    }
+
+    .deck-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-ink);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-ink);
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+    }
+
+    .mode-btn:hover {
+      transform: none;
+      background: rgba(26, 23, 20, 0.1);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-charcoal);
+      color: var(--text-on-dark);
     }
 
     .table-feedback {
       min-height: 22px;
-      color: var(--accent-gold);
+      color: var(--text-ink);
       font-style: italic;
+      font-weight: 500;
       font-size: 0.92rem;
     }
 
+    /* Área principal sobre o papel claro */
     .players-board {
       display: grid;
       grid-template-columns: 1fr;
       gap: 28px;
+      padding: 28px;
     }
 
     .player-panel {
-      background: linear-gradient(180deg, rgba(31, 25, 21, 0.92), rgba(20, 16, 14, 0.94));
-      border: 1px solid var(--border-gold-soft);
+      background: var(--bg-paper-light);
+      border: 1.5px solid var(--border-ink);
       padding: 22px;
       box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+
+    .player-panel::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid var(--border-soft);
+      pointer-events: none;
     }
 
     .player-panel-top {
@@ -286,20 +319,21 @@
       align-items: flex-start;
       margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid rgba(198, 156, 75, 0.18);
+      border-bottom: 1px solid var(--border-ink);
     }
 
     .player-title {
       margin: 0 0 4px;
       font-family: var(--font-title);
       font-size: 1.45rem;
-      color: var(--accent-gold-bright);
+      font-style: italic;
+      color: var(--text-ink);
     }
 
     .player-subtitle {
       margin: 0;
-      color: var(--text-soft);
-      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-size: 0.94rem;
       font-style: italic;
     }
 
@@ -319,31 +353,31 @@
       margin-bottom: 6px;
       font-family: var(--font-title);
       font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 1.4px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      color: var(--accent-gold);
+      color: var(--text-ink);
     }
 
     .input-group input {
       width: 100%;
-      border: 1px solid var(--border-gold-soft);
-      background: var(--bg-input);
-      color: var(--text-main);
+      border: 1px solid var(--border-ink);
+      background: #fbf8f4;
+      color: var(--text-ink);
       padding: 10px 13px;
       font-size: 0.98rem;
       font-family: var(--font-text);
       outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input-group input::placeholder {
-      color: var(--text-muted);
+      color: #8a8075;
     }
 
     .input-group input:focus {
-      border-color: var(--accent-gold-bright);
-      box-shadow: 0 0 0 3px rgba(198, 156, 75, 0.16);
+      border-color: var(--bg-caramel-hover);
+      box-shadow: 0 0 0 3px rgba(200, 152, 107, 0.28);
     }
 
     .player-actions {
@@ -354,15 +388,15 @@
     }
 
     button {
-      border: 1px solid var(--border-gold);
+      border: 1.5px solid var(--border-ink);
       cursor: pointer;
-      padding: 11px 20px;
+      padding: 10px 18px;
       font-family: var(--font-title);
-      font-size: 0.84rem;
-      font-weight: 600;
-      letter-spacing: 1.5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
     }
 
     button:hover {
@@ -370,32 +404,31 @@
     }
 
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.42;
       cursor: not-allowed;
       transform: none;
     }
 
     .btn-primary {
-      background: linear-gradient(180deg, var(--accent-crimson-hover), var(--accent-crimson));
-      color: var(--text-main);
-      border-color: var(--border-gold);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: var(--bg-charcoal);
+      color: var(--text-on-dark);
+      border-color: var(--border-ink);
     }
 
     .btn-primary:hover {
-      background: linear-gradient(180deg, #9c2b36, #7a2029);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(198, 156, 75, 0.22);
+      background: var(--bg-charcoal-hover);
+      color: var(--text-on-dark-bright);
+      box-shadow: var(--shadow-soft);
     }
 
     .btn-secondary {
-      background: rgba(198, 156, 75, 0.06);
-      color: var(--accent-gold-bright);
-      border-color: var(--border-gold-soft);
+      background: transparent;
+      color: var(--text-ink);
+      border-color: var(--border-ink);
     }
 
     .btn-secondary:hover {
-      background: rgba(198, 156, 75, 0.15);
-      border-color: var(--border-gold);
+      background: rgba(26, 23, 20, 0.08);
     }
 
     .btn-small {
@@ -416,22 +449,23 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: var(--bg-panel-soft);
-      border: 1px solid rgba(198, 156, 75, 0.24);
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.3);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-ink);
+      box-shadow: var(--shadow-soft);
     }
 
     .slot-header {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       text-align: center;
       font-family: var(--font-title);
       font-size: 0.98rem;
-      font-weight: 600;
-      letter-spacing: 1px;
-      color: var(--accent-gold-bright);
-      background: rgba(109, 28, 36, 0.28);
-      border-bottom: 1px solid var(--border-gold-soft);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.8px;
+      color: var(--text-on-dark);
+      background: var(--bg-charcoal);
+      border-bottom: 2px solid var(--bg-caramel);
     }
 
     .card-container {
@@ -444,7 +478,7 @@
 
     .card-container.is-empty {
       cursor: default;
-      opacity: 0.72;
+      opacity: 0.75;
     }
 
     .card-inner {
@@ -472,26 +506,19 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
-      border: 2px solid var(--border-gold);
-      border-radius: 8px;
-      box-shadow: var(--shadow-soft), 0 0 18px rgba(0, 0, 0, 0.6);
-      background: #14110f;
+      border: 2px solid var(--border-ink);
+      border-radius: 6px;
+      box-shadow: 0 8px 18px rgba(26, 23, 20, 0.25);
+      background: var(--bg-charcoal);
     }
 
     .card-back {
       background:
-        radial-gradient(circle at center, rgba(109, 28, 36, 0.35) 0%, rgba(17, 14, 12, 0.96) 72%),
+        radial-gradient(circle at center, rgba(200, 152, 107, 0.16) 0%, rgba(34, 31, 28, 0.98) 72%),
         repeating-linear-gradient(
           45deg,
-          rgba(198, 156, 75, 0.14),
-          rgba(198, 156, 75, 0.14) 2px,
-          transparent 2px,
-          transparent 12px
-        ),
-        repeating-linear-gradient(
-          -45deg,
-          rgba(198, 156, 75, 0.14),
-          rgba(198, 156, 75, 0.14) 2px,
+          rgba(200, 152, 107, 0.15),
+          rgba(200, 152, 107, 0.15) 2px,
           transparent 2px,
           transparent 12px
         );
@@ -500,35 +527,34 @@
     .card-back-inner {
       width: 86%;
       height: 91%;
-      border: 3px double var(--border-gold);
+      border: 3px double var(--bg-caramel);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: rgba(15, 12, 10, 0.72);
+      background: rgba(24, 21, 18, 0.82);
       padding: 12px;
       text-align: center;
     }
 
     .card-back-emblem {
       font-size: 2.3rem;
-      color: var(--accent-gold);
-      text-shadow: 0 0 14px rgba(198, 156, 75, 0.35);
+      color: var(--bg-caramel);
       line-height: 1;
     }
 
     .card-back-label {
       font-family: var(--font-title);
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       letter-spacing: 3px;
       text-transform: uppercase;
-      color: var(--text-soft);
+      color: var(--text-on-dark-bright);
     }
 
     .card-front {
       transform: rotateY(180deg);
-      background: #14110f;
+      background: #1a1714;
     }
 
     .card-front img {
@@ -547,39 +573,38 @@
       align-items: center;
       justify-content: space-between;
       text-align: center;
-      background:
-        radial-gradient(circle at 50% 38%, rgba(198, 156, 75, 0.16), transparent 65%),
-        linear-gradient(180deg, #251d17 0%, #15110e 100%);
-      border: 6px solid #1a1410;
-      box-shadow: inset 0 0 0 1px var(--border-gold);
+      background: var(--bg-paper-light);
+      color: var(--text-ink);
+      border: 6px solid var(--bg-charcoal);
+      box-shadow: inset 0 0 0 1px var(--bg-caramel);
     }
 
     .card-fallback-num {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      color: var(--accent-gold-bright);
-      padding: 4px 14px;
-      border: 1px solid var(--border-gold);
+      font-family: var(--font-title);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      padding: 3px 14px;
+      border: 1.5px solid var(--border-ink);
       border-radius: 999px;
-      background: rgba(17, 14, 12, 0.7);
+      background: var(--bg-paper);
     }
 
     .card-fallback-sigil {
       font-size: 3rem;
-      color: var(--accent-gold);
+      color: var(--text-ink);
       opacity: 0.85;
     }
 
     .card-fallback-title {
       width: 100%;
       padding: 8px 10px;
-      background: var(--bg-parchment);
-      color: #1c1612;
+      background: var(--bg-caramel);
+      color: var(--text-ink);
       font-family: var(--font-title);
       font-weight: 700;
-      font-size: 1.05rem;
-      border: 2px solid var(--border-gold);
-      border-radius: 4px;
+      font-size: 1.02rem;
+      border: 1.5px solid var(--border-ink);
     }
 
     .card-fallback-note {
@@ -600,23 +625,23 @@
       font-weight: 700;
       line-height: 1.25;
       margin-bottom: 4px;
-      color: var(--accent-gold-bright);
+      color: var(--text-ink);
     }
 
     .card-state {
       margin-bottom: 8px;
-      color: #d67a7e;
+      color: #8c2f27;
       font-size: 0.85rem;
       font-style: italic;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .card-state.is-normal {
-      color: var(--accent-gold);
+      color: #6b4e2e;
     }
 
     .card-desc {
-      color: var(--text-soft);
+      color: var(--text-muted);
       font-size: 0.88rem;
       line-height: 1.45;
       min-height: 62px;
@@ -632,18 +657,26 @@
       width: 100%;
       margin-top: auto;
       padding: 12px;
-      border-top: 1px solid rgba(198, 156, 75, 0.2);
-      background: rgba(0, 0, 0, 0.22);
+      border-top: 1px solid var(--border-soft);
+      background: rgba(200, 152, 107, 0.18);
     }
 
+    /* Rodapé estilo barra escura + linha caramelo do site */
     .victorian-footer {
-      margin-top: 38px;
+      margin-top: 0;
+      padding: 18px 24px;
       text-align: center;
-      color: var(--text-muted);
+      background: var(--bg-charcoal);
+      color: var(--text-on-dark);
+      border-top: 4px solid var(--bg-caramel);
       font-family: var(--font-title);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       letter-spacing: 2.5px;
       text-transform: uppercase;
+    }
+
+    .victorian-footer p {
+      margin: 0;
     }
 
     .modal-overlay {
@@ -653,7 +686,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(8, 6, 5, 0.82);
+      background: rgba(26, 23, 20, 0.72);
       backdrop-filter: blur(2px);
       padding: 20px;
     }
@@ -666,20 +699,22 @@
       width: min(420px, 100%);
       padding: 28px;
       text-align: center;
-      background: linear-gradient(180deg, #241d18, #16120f);
-      border: 2px solid var(--border-gold);
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+      background: var(--bg-paper-light);
+      color: var(--text-ink);
+      border: 2px solid var(--border-ink);
+      box-shadow: 0 0 0 4px var(--bg-caramel), 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
     .modal-box h2 {
       margin: 0 0 10px;
       font-family: var(--font-title);
-      color: var(--accent-gold-bright);
+      font-style: italic;
+      color: var(--text-ink);
     }
 
     .modal-box p {
       margin: 0 0 18px;
-      color: var(--text-soft);
+      color: var(--text-muted);
       font-size: 0.94rem;
     }
 
@@ -690,9 +725,9 @@
       text-align: center;
       font-size: 1.15rem;
       font-family: var(--font-text);
-      color: var(--text-main);
-      border: 1px solid var(--border-gold);
-      background: var(--bg-input);
+      color: var(--text-ink);
+      border: 1.5px solid var(--border-ink);
+      background: #ffffff;
     }
 
     .modal-actions {
@@ -703,8 +738,14 @@
     }
 
     @media (max-width: 900px) {
-      .app-container {
-        padding: 28px 18px 24px;
+      .table-panel,
+      .players-board {
+        padding: 20px 16px;
+      }
+
+      .cloud-bar {
+        margin: 16px -16px 0;
+        padding: 14px 16px;
       }
 
       .player-controls {
@@ -719,14 +760,13 @@
 
     @media (max-width: 560px) {
       body {
-        padding: 10px;
+        padding: 8px;
       }
 
-      .main-title {
-        letter-spacing: 1.5px;
+      .victorian-header {
+        padding: 24px 14px 20px;
       }
 
-      .table-panel,
       .player-panel {
         padding: 16px;
       }
@@ -745,7 +785,7 @@
     <header class="victorian-header">
       <p class="eyebrow">Sociedade Hermética</p>
       <h1 class="main-title">Oráculo Vitoriano</h1>
-      <div class="divider-ornament" aria-hidden="true">&#10022;</div>
+      <div class="divider-ornament" aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;</div>
     </header>
 
     <section class="table-panel" aria-label="Controles da mesa">
@@ -780,736 +820,4 @@
           <select id="cloudSessionsSelect" class="cloud-select">
             <option value="">— Sessões na nuvem —</option>
           </select>
-          <button id="btnCloudLoad" class="btn-secondary btn-small" type="button">Carregar</button>
-          <button id="btnCloudRefresh" class="btn-secondary btn-small" type="button" title="Atualizar lista">Atualizar</button>
-        </div>
-      </div>
-
-      <div class="deck-mode-bar">
-        <div class="mode-switch" role="group" aria-label="Modo do baralho">
-          <button id="btnModeDrive" class="mode-btn active" type="button">Cartas no Drive (50)</button>
-          <button id="btnModeFull" class="mode-btn" type="button">Baralho Completo (78)</button>
-        </div>
-        <div class="table-feedback" id="tableFeedback" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <main id="playersBoard" class="players-board" aria-label="Leituras dos jogadores"></main>
-
-    <footer class="victorian-footer">
-      <p>Gabinete de Leituras &middot; MDCCCL</p>
-    </footer>
-  </div>
-
-  <div id="manualModal" class="modal-overlay hidden" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
-      <h2 id="manualModalTitle">Inserir Lâmina</h2>
-      <p id="manualModalHint">
-        Insira um número de <strong>1 a 156</strong>.<br />
-        1–78 = normal &middot; 79–156 = invertida.
-      </p>
-
-      <form id="manualCardForm">
-        <label for="manualCardId" class="sr-only">Número da lâmina (1 a 156)</label>
-        <input
-          type="number"
-          id="manualCardId"
-          min="1"
-          max="156"
-          value="1"
-          inputmode="numeric"
-          required
-          aria-describedby="manualModalHint"
-        />
-
-        <div class="modal-actions">
-          <button id="btnConfirmManual" class="btn-primary" type="submit">Confirmar</button>
-          <button id="btnCancelManual" class="btn-secondary" type="button">Cancelar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-
-    // =========================================================================
-    // 0. CONFIGURAÇÃO DA NUVEM (GOOGLE APPS SCRIPT)
-    // Cole aqui a URL gerada ao implantar o Apps Script como "App da Web"
-    // =========================================================================
-    const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyJ6J2cixfpB1G6BwlZQkZR-3PmkRj1GV3OIzP5sNJdw2M6LSQbv6DfSKbVbHGTuLA/exec";
-
-    function isCloudConfigured() {
-      return CLOUD_API_URL && CLOUD_API_URL.startsWith("https://script.google.com/");
-    }
-
-    async function cloudListSessions() {
-      if (!isCloudConfigured()) {
-        setFeedback("Configure a constante CLOUD_API_URL no código para ativar a nuvem.");
-        return;
-      }
-      setFeedback("Buscando sessões na nuvem...");
-      try {
-        const res = await fetch(`${CLOUD_API_URL}?action=list`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Erro ao listar.");
-
-        const select = document.getElementById("cloudSessionsSelect");
-        const current = select.value;
-        select.innerHTML = '<option value="">— Sessões na nuvem —</option>';
-
-        data.sessions.forEach((s) => {
-          const opt = document.createElement("option");
-          opt.value = s.name;
-          opt.textContent = s.updatedAt ? `${s.name} (${s.updatedAt})` : s.name;
-          select.appendChild(opt);
-        });
-
-        if (current) select.value = current;
-        setFeedback(`Lista atualizada: ${data.sessions.length} sessão(ões) encontrada(s).`);
-      } catch (err) {
-        setFeedback("Erro ao conectar na nuvem: " + err.message);
-      }
-    }
-
-    async function cloudSaveSession() {
-      if (!isCloudConfigured()) {
-        setFeedback("Configure a constante CLOUD_API_URL no código para salvar na nuvem.");
-        return;
-      }
-      const name = document.getElementById("sessionNameInput").value.trim() || "Sessão Principal";
-      setFeedback(`Salvando "${name}" na nuvem...`);
-
-      const payload = {
-        action: "save",
-        name,
-        state: {
-          deckMode,
-          players
-        }
-      };
-
-      try {
-        // text/plain evita bloqueio CORS preflight no Google Apps Script
-        const res = await fetch(CLOUD_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Erro ao salvar.");
-
-        setFeedback(`Sessão "${name}" salva na nuvem (${data.updatedAt}).`);
-        await cloudListSessions();
-        document.getElementById("cloudSessionsSelect").value = name;
-      } catch (err) {
-        setFeedback("Erro ao salvar na nuvem: " + err.message);
-      }
-    }
-
-    async function cloudLoadSession() {
-      if (!isCloudConfigured()) {
-        setFeedback("Configure a constante CLOUD_API_URL no código para carregar da nuvem.");
-        return;
-      }
-      const select = document.getElementById("cloudSessionsSelect");
-      const name = select.value;
-      if (!name) {
-        setFeedback("Selecione uma sessão na lista antes de carregar.");
-        return;
-      }
-
-      setFeedback(`Carregando "${name}" da nuvem...`);
-      try {
-        const res = await fetch(`${CLOUD_API_URL}?action=load&name=${encodeURIComponent(name)}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "Sessão não encontrada.");
-
-        if (data.state && Array.isArray(data.state.players) && data.state.players.length > 0) {
-          deckMode = data.state.deckMode === "full" ? "full" : "drive";
-          players = data.state.players;
-
-          document.getElementById("btnModeDrive").classList.toggle("active", deckMode === "drive");
-          document.getElementById("btnModeFull").classList.toggle("active", deckMode === "full");
-          document.getElementById("sessionNameInput").value = name;
-
-          renderBoard();
-          setFeedback(`Sessão "${name}" carregada da nuvem (${data.updatedAt}).`);
-        } else {
-          throw new Error("Formato de sessão inválido.");
-        }
-      } catch (err) {
-        setFeedback("Erro ao carregar da nuvem: " + err.message);
-      }
-    }
-
-    // =========================================================================
-    // 1. MAPA DE IMAGENS NO GOOGLE DRIVE
-    // Conforme subir novas cartas (Cartas-4.png ... Cartas-78.png), adicione os
-    // IDs aqui. O protótipo já vem conectado às 3 cartas da sua pasta pública.
-    // =========================================================================
-    const DRIVE_IMAGE_IDS = {
-      1: "1LLTfhKj9fUdOSz6N2ZQw_jHoMf23REpY",
-      2: "1ptjRNaWq9xy--D4D0ywGVJAnGmbj-KR2",
-      3: "1DNCecFkzYFz9gBbLcSpaUF0fkFYsUZRM",
-      4: "1fkDhYcMR__7AtH7-i5rw_h6BcaiZKuW_",
-      5: "1il1Gg3XL0E3A3lnhvf5meRkn09eUJ_Ki",
-      6: "1YYdFML3tIS0yO1CgkobnVm-LMKx0tekQ",
-      7: "1GjmMnfdsxGZ_yln5pvBB5aaMcnMo6hvR",
-      8: "16J9QAd5WIUKYynSFk0GlRz0w_TNNWLeS",
-      9: "1rstiTDG_fZwpJLl5UQZrLzTBoJgRMP5Z",
-      10: "1YtIznNojnUC7dX7aUYW7U5mEjijyZyGy",
-      11: "1xS5Fmdguh4ItoJRzT1cZJ5z41inBj4tL",
-      12: "1RR65_KFUz3sMGMG2qJ-Us_-aiVubfXka",
-      13: "1c2NWKKyb8mCTGcNY7U-OEEd_Qsje2RJA",
-      14: "1L-tD6bE53AIjvrixO4YvGbd_P33BqAXR",
-      15: "1cqCUx6_7SM895G6UQ0o1NMncHedNEfve",
-      16: "1uqk3nDWfXU_E714EpwTmhtUH1u3HUl73",
-      17: "1XuzDggmQt4rEsfFB0THemONfoF-C2eB-",
-      18: "1U5akbjhp7G3d5Wdotousq723jxvz_cfO",
-      19: "1EcAs-dP53kYqYgn8Cz0xIiaaFZ0MUOQq",
-      20: "19MxHvlqL-ursFPnp8OzYDmk3vQqvOBPT",
-      21: "1mTmKu5WQf7rHQbpsHhNG0Uosr98vEDql",
-      22: "1t48XF-SV-qitJn87mHH9uhZEGjptqRFF",
-      23: "1HXqpxGTne2EmF_V31K1dMxPAsEHe7bm1",
-      24: "1TWFOsK8wix3VFjjSadlKxGRlTlY4wsw3",
-      25: "1_e61TP0FD4CmkH5e1b4BAUAyyS5iDzKD",
-      26: "17uencl5I_XJ8OGnThfDC9lktHUeCJQQe",
-      27: "16GpOD03ffz1nEDBYhbS4vJHaXCEsHcya",
-      28: "1Bo-gAZjZcgCo3wZQi8gN3Axg79AmUAes",
-      29: "1aTXvjygoG4eaUkJzoNyZrCaBkdyCYf9o",
-      30: "10W1xS1H9sV1jwlvI3IlGH15F0aPb4t7j",
-      31: "16U2-4ThnFW4SDx2StGbrqb9fm2m9sFC_",
-      32: "17Gysgp53MG8PVp2tCuH4dalZyQlg0o04",
-      33: "1FnCJE0PaMM77FpiQ-38ZzIv1vpn5heir",
-      34: "1Oom4-04VIvEnSbGqQbon0xvATPArlxl2",
-      35: "12wLFc3TX8G-Egdl4lAFIzTzLw91O7rW5",
-      36: "1A9otJHmxdrhf2QP0xf1nETTcd9PUhWj9",
-      37: "1oNLGSEqsq5x4nQB4AWe2oUR703ZwI1f6",
-      38: "1IMRGsbYMPRSmkvTN7cnrFYSqeGIk3HHt",
-      39: "1xtWOQSbPVWhcxC0RySQ7iJDfz032Szwr",
-      40: "1B6FzAkQhB6Vw4vK-rGgW-4mdvIx652YW",
-      41: "17hUpKliGdrXpeLmq4uMCjgzxdHrD-SHj",
-      42: "1HawvQYc4eYE9ONMIpqpLo-mVHqJGUVPA",
-      43: "1m5E0_P03LEXe6gfDtpwcftGkn3mfihDT",
-      44: "1xpdDtStPSlIwzv5i63NORibRvHkSbhU7",
-      45: "1Ji6zbn4d9qmpYjyXdfpYbYF8bSMqE5_f",
-      46: "1TiSlZVPVuT3h_3WEeSE4ezu-lx2iF9oT",
-      47: "13szKiFRUGni8EqAgaQcXSKvXo61gxgcn",
-      48: "1-3mXmzArIjf1AhpSHzQD_XED1_7Q4aU1",
-      49: "17y1flsP0TYjyAB9izX2TzZYzDs8XphLZ",
-      50: "1QDk6lYQJTtrU6PX3sk1PjfFutlKcBY1I"
-    };
-
-    function getDriveImageUrl(cardId) {
-      const fileId = DRIVE_IMAGE_IDS[cardId];
-      if (!fileId) return null;
-      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
-    }
-
-    // =========================================================================
-    // 2. BARALHO COMPLETO DE 78 LÂMINAS (1–78)
-    // =========================================================================
-    const MAJOR_ARCANA = [
-      ["0", "O Louco", "Novos caminhos, impulso inocente, salto de fé diante do desconhecido.", "Imprudência, risco ignorado, hesitação paralisante."],
-      ["I", "O Mago", "Vontade focada, engenho, domínio das ferramentas e da matéria.", "Ilusão, manipulação, talento desperdiçado ou artifício falho."],
-      ["II", "A Sacerdotisa", "Segredo velado, intuição aguda, conhecimento guardado nas sombras.", "Verdade ocultada, ruído interior, mistério mal interpretado."],
-      ["III", "A Imperatriz", "Abundância, criação fértil, conforto sensorial e florescimento.", "Excesso, estagnação criativa, dependência sufocante."],
-      ["IV", "O Imperador", "Ordem, autoridade firme, estrutura e domínio racional.", "Tirania, rigidez inflexível, abuso de poder."],
-      ["V", "O Hierofante", "Tradição, doutrina, conselho solene e pacto institucional.", "Dogma vazio, rebeldia sem rumo, quebra de voto."],
-      ["VI", "Os Enamorados", "Escolha decisiva, aliança profunda, harmonia entre opostos.", "Conflito de lealdades, indecisão, tentação destrutiva."],
-      ["VII", "O Carro", "Avanço determinado, triunfo pela disciplina, controle das rédeas.", "Perda de rumo, ímpeto desgovernado, obstáculo brusco."],
-      ["VIII", "A Força", "Coragem serena, domínio dos instintos, firmeza compassiva.", "Dúvida interna, fúria mal contida, fraqueza momentânea."],
-      ["IX", "O Eremita", "Busca solitária, lanterna na névoa, sabedoria retirada.", "Isolamento amargo, recusa de auxílio, cegueira orgulhosa."],
-      ["X", "A Roda da Fortuna", "Virada do destino, ciclo inevitável, acaso favorável.", "Revés súbito, resistência à mudança, repetição de erros."],
-      ["XI", "A Justiça", "Equilíbrio, veredito imparcial, consequência exata dos atos.", "Desequilíbrio, parcialidade, dívida evitada."],
-      ["XII", "O Enforcado", "Pausa necessária, sacrifício consciente, visão invertida.", "Estagnação estéril, martírio inútil, resistência ao óbvio."],
-      ["XIII", "A Morte", "Encerramento definitivo, transmutação, fim de uma era.", "Apego ao que já findou, medo da ruína, transição arrastada."],
-      ["XIV", "A Temperança", "Alquimia paciente, medida justa, cura e conciliação.", "Descompasso, impaciência, mistura instável."],
-      ["XV", "O Diabo", "Amarra, desejo obsessivo, pacto sedutor e sombra material.", "Quebra de correntes, recusa da servidão, despertar áspero."],
-      ["XVI", "A Torre", "Ruptura súbita, queda de falsas muralhas, revelação brutal.", "Desabamento adiado, crise contida a alto custo."],
-      ["XVII", "A Estrela", "Esperança serena, orientação celeste, renovação da fé.", "Desencanto, perda de brilho, cansaço espiritual."],
-      ["XVIII", "A Lua", "Névoa, presságio onírico, ilusão e perigo oculto à noite.", "Dissipação do engano, medo exposto, segredo vindo à tona."],
-      ["XIX", "O Sol", "Clareza absoluta, vitalidade, êxito manifesto e verdade.", "Vaidade, atraso na vitória, brilho ofuscado."],
-      ["XX", "O Julgamento", "Chamado solene, despertar, prestação de contas e absolvição.", "Remorso paralisante, recusa do chamado, autocrítica cruel."],
-      ["XXI", "O Mundo", "Conclusão plena, síntese alcançada, fechamento do grande ciclo.", "Obra inacabada, fechamento pendente, retorno ao ponto anterior."]
-    ];
-
-    const SUITS = [
-      { name: "Paus", symbol: "&#9827;", up: "Ímpeto, ambição e ação ardente.", rev: "Atraso, dispersão ou excesso de ímpeto." },
-      { name: "Copas", symbol: "&#9829;", up: "Vínculo, emoção e pressentimento.", rev: "Desequilíbrio afetivo ou ilusão íntima." },
-      { name: "Espadas", symbol: "&#9824;", up: "Intelecto cortante, conflito e verdade fria.", rev: "Confusão mental, tensão contida ou palavra ferina." },
-      { name: "Ouros", symbol: "&#9830;", up: "Obra material, patrimônio e paciência prática.", rev: "Instabilidade material, apego ou cálculo falho." }
-    ];
-
-    const RANKS = [
-      ["Ás", "I"], ["Dois", "II"], ["Três", "III"], ["Quatro", "IV"],
-      ["Cinco", "V"], ["Seis", "VI"], ["Sete", "VII"], ["Oito", "VIII"],
-      ["Nove", "IX"], ["Dez", "X"], ["Valete", "V"], ["Cavaleiro", "C"],
-      ["Rainha", "D"], ["Rei", "R"]
-    ];
-
-    const DECK = [];
-
-    MAJOR_ARCANA.forEach(([numeral, name, up, rev], idx) => {
-      DECK.push({
-        id: idx + 1,
-        numeral,
-        name,
-        sigil: "&#10022;",
-        up,
-        rev
-      });
-    });
-
-    let nextId = 23;
-    SUITS.forEach((suit) => {
-      RANKS.forEach(([rankName, numeral]) => {
-        DECK.push({
-          id: nextId++,
-          numeral,
-          name: `${rankName} de ${suit.name}`,
-          sigil: suit.symbol,
-          up: `${suit.up} (${rankName} de ${suit.name}).`,
-          rev: `${suit.rev} (${rankName} de ${suit.name} invertido).`
-        });
-      });
-    });
-
-    function getCardById(id) {
-      return DECK[id - 1];
-    }
-
-    // =========================================================================
-    // 3. ESTADO DA MESA
-    // =========================================================================
-    const MAX_PLAYERS = 5;
-    const SLOT_ROMAN = ["I", "II", "III", "IV", "V"];
-
-    let deckMode = "drive"; // "drive" (apenas cartas com imagem) | "full" (78)
-    let players = [];
-    let manualTarget = null;
-
-    function createPlayer(index) {
-      const defaultCount = deckMode === "drive" ? 3 : 3;
-      return {
-        name: `Consulente ${index + 1}`,
-        question: "",
-        cardCount: defaultCount,
-        slots: Array.from({ length: defaultCount }, () => null)
-      };
-    }
-
-    function getAvailableCardIds() {
-      if (deckMode === "drive") {
-        return Object.keys(DRIVE_IMAGE_IDS).map(Number).sort((a, b) => a - b);
-      }
-      return DECK.map((c) => c.id);
-    }
-
-    function setFeedback(msg) {
-      document.getElementById("tableFeedback").textContent = msg;
-    }
-
-    // =========================================================================
-    // 4. AÇÕES DOS JOGADORES E LÂMINAS
-    // =========================================================================
-    function addPlayer() {
-      if (players.length >= MAX_PLAYERS) {
-        setFeedback("A mesa comporta no máximo 5 consulentes.");
-        return;
-      }
-      players.push(createPlayer(players.length));
-      setFeedback(`Consulente ${players.length} adicionado à mesa.`);
-      renderBoard();
-    }
-
-    function removeLastPlayer() {
-      if (players.length <= 1) {
-        setFeedback("É necessário manter ao menos 1 consulente na mesa.");
-        return;
-      }
-      const removed = players.pop();
-      setFeedback(`${removed.name} removido da mesa.`);
-      renderBoard();
-    }
-
-    function clearTable() {
-      players.forEach((p) => {
-        p.slots = Array.from({ length: p.cardCount }, () => null);
-      });
-      setFeedback("Todas as lâminas da mesa foram recolhidas.");
-      renderBoard();
-    }
-
-    function updateCardCount(playerIdx, rawValue) {
-      const count = Math.max(1, Math.min(5, parseInt(rawValue, 10) || 1));
-      const p = players[playerIdx];
-      p.cardCount = count;
-      while (p.slots.length < count) p.slots.push(null);
-      if (p.slots.length > count) p.slots = p.slots.slice(0, count);
-      renderBoard();
-    }
-
-    function drawReadingForPlayer(playerIdx) {
-      const p = players[playerIdx];
-      const pool = [...getAvailableCardIds()];
-
-      // Embaralha Fisher-Yates
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      const drawnCount = Math.min(p.cardCount, pool.length);
-      p.slots = Array.from({ length: p.cardCount }, (_, idx) => {
-        if (idx >= drawnCount) return null;
-        return {
-          cardId: pool[idx],
-          inverted: Math.random() < 0.5,
-          revealed: false
-        };
-      });
-
-      if (drawnCount < p.cardCount) {
-        setFeedback(
-          `Sorteadas ${drawnCount} lâminas do Drive para ${p.name}. Troque para "Baralho Completo (78)" para preencher até 5 slots.`
-        );
-      } else {
-        setFeedback(`Leitura sorteada para ${p.name}. Clique nas cartas ou em "Revelar Todas".`);
-      }
-      renderBoard();
-    }
-
-    function revealAllForPlayer(playerIdx) {
-      const p = players[playerIdx];
-      let changed = false;
-      p.slots.forEach((slot) => {
-        if (slot && !slot.revealed) {
-          slot.revealed = true;
-          changed = true;
-        }
-      });
-      if (changed) {
-        setFeedback(`Lâminas de ${p.name} reveladas.`);
-        renderBoard();
-      } else {
-        setFeedback(`Não há lâminas ocultas para revelar em ${p.name}.`);
-      }
-    }
-
-    function clearPlayerReading(playerIdx) {
-      const p = players[playerIdx];
-      p.slots = Array.from({ length: p.cardCount }, () => null);
-      setFeedback(`Leitura de ${p.name} limpa.`);
-      renderBoard();
-    }
-
-    function toggleSlotReveal(playerIdx, slotIdx) {
-      const slot = players[playerIdx].slots[slotIdx];
-      if (!slot) return;
-      slot.revealed = !slot.revealed;
-      renderBoard();
-    }
-
-    function drawSingleSlot(playerIdx, slotIdx) {
-      const p = players[playerIdx];
-      const used = new Set(
-        p.slots
-          .map((s, idx) => (s && idx !== slotIdx ? s.cardId : null))
-          .filter(Boolean)
-      );
-      let pool = getAvailableCardIds().filter((id) => !used.has(id));
-      if (pool.length === 0) {
-        pool = getAvailableCardIds();
-      }
-      const chosenId = pool[Math.floor(Math.random() * pool.length)];
-      p.slots[slotIdx] = {
-        cardId: chosenId,
-        inverted: Math.random() < 0.5,
-        revealed: true
-      };
-      setFeedback(`Lâmina ${SLOT_ROMAN[slotIdx]} sorteada para ${p.name}.`);
-      renderBoard();
-    }
-
-    // =========================================================================
-    // 5. MODAL DE INSERÇÃO MANUAL (1–156)
-    // =========================================================================
-    const manualModal = document.getElementById("manualModal");
-    const manualInput = document.getElementById("manualCardId");
-    const manualForm = document.getElementById("manualCardForm");
-
-    function openManualModal(playerIdx, slotIdx) {
-      manualTarget = { playerIdx, slotIdx };
-      const existing = players[playerIdx].slots[slotIdx];
-      if (existing) {
-        manualInput.value = existing.inverted ? existing.cardId + 78 : existing.cardId;
-      } else {
-        manualInput.value = 1;
-      }
-      manualModal.classList.remove("hidden");
-      manualModal.setAttribute("aria-hidden", "false");
-      setTimeout(() => {
-        manualInput.focus();
-        manualInput.select();
-      }, 20);
-    }
-
-    function closeManualModal() {
-      manualModal.classList.add("hidden");
-      manualModal.setAttribute("aria-hidden", "true");
-      manualTarget = null;
-    }
-
-    manualForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!manualTarget) return;
-      const raw = parseInt(manualInput.value, 10);
-      if (isNaN(raw) || raw < 1 || raw > 156) {
-        setFeedback("Insira um número válido entre 1 e 156.");
-        return;
-      }
-      const inverted = raw > 78;
-      const cardId = inverted ? raw - 78 : raw;
-      const { playerIdx, slotIdx } = manualTarget;
-      players[playerIdx].slots[slotIdx] = {
-        cardId,
-        inverted,
-        revealed: true
-      };
-      const card = getCardById(cardId);
-      setFeedback(
-        `Inserida a lâmina ${card.name} (${inverted ? "Invertida" : "Normal"}) para ${players[playerIdx].name}.`
-      );
-      closeManualModal();
-      renderBoard();
-    });
-
-    document.getElementById("btnCancelManual").addEventListener("click", closeManualModal);
-    manualModal.addEventListener("click", (e) => {
-      if (e.target === manualModal) closeManualModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !manualModal.classList.contains("hidden")) {
-        closeManualModal();
-      }
-    });
-
-    // =========================================================================
-    // 6. RENDERIZAÇÃO
-    // =========================================================================
-    function buildCardFrontMarkup(card) {
-      const imgUrl = getDriveImageUrl(card.id);
-      if (imgUrl) {
-        return `
-          <img
-            src="${imgUrl}"
-            alt="${card.name}"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          />
-          <div class="card-fallback" style="display:none;">
-            <div class="card-fallback-num">${card.numeral}</div>
-            <div class="card-fallback-sigil">${card.sigil}</div>
-            <div class="card-fallback-note">Falha ao carregar imagem do Drive</div>
-            <div class="card-fallback-title">${card.name}</div>
-          </div>
-        `;
-      }
-      return `
-        <div class="card-fallback">
-          <div class="card-fallback-num">${card.numeral}</div>
-          <div class="card-fallback-sigil">${card.sigil}</div>
-          <div class="card-fallback-note">Lâmina #${card.id} &middot; sem imagem no Drive</div>
-          <div class="card-fallback-title">${card.name}</div>
-        </div>
-      `;
-    }
-
-    function renderBoard() {
-      const board = document.getElementById("playersBoard");
-      board.innerHTML = "";
-
-      document.getElementById("btnAddPlayer").disabled = players.length >= MAX_PLAYERS;
-      document.getElementById("btnRemovePlayer").disabled = players.length <= 1;
-
-      players.forEach((player, pIdx) => {
-        const panel = document.createElement("article");
-        panel.className = "player-panel";
-
-        const questionText = player.question.trim()
-          ? `Questão: "${player.question.trim()}"`
-          : "Nenhuma questão registrada.";
-
-        panel.innerHTML = `
-          <div class="player-panel-top">
-            <div>
-              <h3 class="player-title">${escapeHtml(player.name)}</h3>
-              <p class="player-subtitle">${escapeHtml(questionText)}</p>
-            </div>
-          </div>
-
-          <div class="player-controls">
-            <div class="input-group">
-              <label for="playerName-${pIdx}">Nome do Consulente</label>
-              <input id="playerName-${pIdx}" type="text" value="${escapeAttr(player.name)}" placeholder="Ex.: Arthur Pendelton" />
-            </div>
-            <div class="input-group">
-              <label for="playerQuestion-${pIdx}">Questão ou Presságio</label>
-              <input id="playerQuestion-${pIdx}" type="text" value="${escapeAttr(player.question)}" placeholder="O que se oculta nas brumas?" />
-            </div>
-            <div class="input-group">
-              <label for="playerCount-${pIdx}">Lâminas (1–5)</label>
-              <input id="playerCount-${pIdx}" type="number" min="1" max="5" value="${player.cardCount}" inputmode="numeric" />
-            </div>
-          </div>
-
-          <div class="player-actions">
-            <button class="btn-primary" type="button" data-action="draw-all">Sortear Leitura</button>
-            <button class="btn-secondary" type="button" data-action="reveal-all">Revelar Todas</button>
-            <button class="btn-secondary" type="button" data-action="clear-player">Limpar Leitura</button>
-          </div>
-
-          <div class="cards-board"></div>
-        `;
-
-        // Eventos dos inputs do jogador
-        panel.querySelector(`#playerName-${pIdx}`).addEventListener("input", (e) => {
-          player.name = e.target.value || `Consulente ${pIdx + 1}`;
-          panel.querySelector(".player-title").textContent = player.name;
-        });
-
-        panel.querySelector(`#playerQuestion-${pIdx}`).addEventListener("input", (e) => {
-          player.question = e.target.value;
-          panel.querySelector(".player-subtitle").textContent = player.question.trim()
-            ? `Questão: "${player.question.trim()}"`
-            : "Nenhuma questão registrada.";
-        });
-
-        panel.querySelector(`#playerCount-${pIdx}`).addEventListener("change", (e) => {
-          updateCardCount(pIdx, e.target.value);
-        });
-
-        panel.querySelector('[data-action="draw-all"]').addEventListener("click", () => drawReadingForPlayer(pIdx));
-        panel.querySelector('[data-action="reveal-all"]').addEventListener("click", () => revealAllForPlayer(pIdx));
-        panel.querySelector('[data-action="clear-player"]').addEventListener("click", () => clearPlayerReading(pIdx));
-
-        // Slots de cartas
-        const cardsBoard = panel.querySelector(".cards-board");
-        player.slots.forEach((slot, sIdx) => {
-          const slotEl = document.createElement("div");
-          slotEl.className = "card-slot";
-
-          const card = slot ? getCardById(slot.cardId) : null;
-          let stateClass = "is-empty";
-          if (slot) {
-            stateClass = slot.revealed
-              ? (slot.inverted ? "revealed-inverted" : "revealed-normal")
-              : "";
-          }
-
-          const cardName = slot && slot.revealed ? card.name : (slot ? "Lâmina Oculta" : "Aguardando Lâmina");
-          const cardState = slot && slot.revealed
-            ? (slot.inverted ? "Invertida" : "Normal")
-            : (slot ? "Clique na carta para revelar" : "—");
-          const cardStateClass = slot && slot.revealed && !slot.inverted ? "is-normal" : "";
-          const cardDesc = slot && slot.revealed
-            ? (slot.inverted ? card.rev : card.up)
-            : (slot ? "A lâmina repousa voltada para baixo sobre o veludo." : "Sorteie ou insira manualmente uma lâmina.");
-
-          slotEl.innerHTML = `
-            <div class="slot-header">Lâmina ${SLOT_ROMAN[sIdx]}</div>
-
-            <div class="card-container ${stateClass}" title="${slot ? 'Clique para virar a lâmina' : 'Slot vazio'}">
-              <div class="card-inner">
-                <div class="card-face card-back">
-                  <div class="card-back-inner">
-                    <div class="card-back-emblem">&#9788;</div>
-                    <div class="card-back-label">Oráculo</div>
-                  </div>
-                </div>
-                <div class="card-face card-front">
-                  ${card ? buildCardFrontMarkup(card) : ""}
-                </div>
-              </div>
-            </div>
-
-            <div class="card-info">
-              <div class="card-name">${escapeHtml(cardName)}</div>
-              <div class="card-state ${cardStateClass}">${escapeHtml(cardState)}</div>
-              <div class="card-desc">${escapeHtml(cardDesc)}</div>
-            </div>
-
-            <div class="slot-actions">
-              <button class="btn-secondary btn-small" type="button" data-slot-action="flip" ${slot ? "" : "disabled"}>
-                ${slot && slot.revealed ? "Ocultar" : "Virar"}
-              </button>
-              <button class="btn-secondary btn-small" type="button" data-slot-action="draw">Sortear</button>
-              <button class="btn-secondary btn-small" type="button" data-slot-action="manual">Manual</button>
-            </div>
-          `;
-
-          slotEl.querySelector(".card-container").addEventListener("click", () => toggleSlotReveal(pIdx, sIdx));
-          slotEl.querySelector('[data-slot-action="flip"]').addEventListener("click", () => toggleSlotReveal(pIdx, sIdx));
-          slotEl.querySelector('[data-slot-action="draw"]').addEventListener("click", () => drawSingleSlot(pIdx, sIdx));
-          slotEl.querySelector('[data-slot-action="manual"]').addEventListener("click", () => openManualModal(pIdx, sIdx));
-
-          cardsBoard.appendChild(slotEl);
-        });
-
-        board.appendChild(panel);
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
-    }
-
-    // =========================================================================
-    // 7. INICIALIZAÇÃO
-    // =========================================================================
-    document.getElementById("btnAddPlayer").addEventListener("click", addPlayer);
-    document.getElementById("btnRemovePlayer").addEventListener("click", removeLastPlayer);
-    document.getElementById("btnClearTable").addEventListener("click", clearTable);
-
-    const btnModeDrive = document.getElementById("btnModeDrive");
-    const btnModeFull = document.getElementById("btnModeFull");
-
-    btnModeDrive.addEventListener("click", () => {
-      deckMode = "drive";
-      btnModeDrive.classList.add("active");
-      btnModeFull.classList.remove("active");
-      setFeedback("Modo ativo: sorteando entre as 50 cartas já hospedadas no Drive.");
-    });
-
-    btnModeFull.addEventListener("click", () => {
-      deckMode = "full";
-      btnModeFull.classList.add("active");
-      btnModeDrive.classList.remove("active");
-      setFeedback("Modo ativo: baralho completo de 78 lâminas (cartas sem imagem usam moldura tipográfica).");
-    });
-
-    document.getElementById("btnCloudSave").addEventListener("click", cloudSaveSession);
-    document.getElementById("btnCloudLoad").addEventListener("click", cloudLoadSession);
-    document.getElementById("btnCloudRefresh").addEventListener("click", cloudListSessions);
-
-    if (isCloudConfigured()) {
-      cloudListSessions();
-    }
-
-    // Inicia com 1 consulente e já sorteia as 3 cartas do Drive para demonstração imediata
-    players.push(createPlayer(0));
-    drawReadingForPlayer(0);
-    setFeedback("Protótipo conectado às 50 cartas da sua pasta no Google Drive. Clique nas cartas para revelar.");
-  </script>
-</body>
-</html>
+          <butt
