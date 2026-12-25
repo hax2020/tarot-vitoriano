@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oráculo Vitoriano — Protótipo (Nuvem)</title>
+  <title>Oráculo Vitoriano — 50 Cartas (Nuvem)</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -787,7 +787,7 @@
 
       <div class="deck-mode-bar">
         <div class="mode-switch" role="group" aria-label="Modo do baralho">
-          <button id="btnModeDrive" class="mode-btn active" type="button">Cartas no Drive (3)</button>
+          <button id="btnModeDrive" class="mode-btn active" type="button">Cartas no Drive (50)</button>
           <button id="btnModeFull" class="mode-btn" type="button">Baralho Completo (78)</button>
         </div>
         <div class="table-feedback" id="tableFeedback" aria-live="polite"></div>
@@ -948,9 +948,56 @@
     // IDs aqui. O protótipo já vem conectado às 3 cartas da sua pasta pública.
     // =========================================================================
     const DRIVE_IMAGE_IDS = {
-      1: "1LLTfhKj9fUdOSz6N2ZQw_jHoMf23REpY", // Cartas-1.png — O Louco
-      2: "1ptjRNaWq9xy--D4D0ywGVJAnGmbj-KR2", // Cartas-2.png — O Mago
-      3: "1DNCecFkzYFz9gBbLcSpaUF0fkFYsUZRM"  // Cartas-3.png — A Sacerdotisa
+      1: "1LLTfhKj9fUdOSz6N2ZQw_jHoMf23REpY",
+      2: "1ptjRNaWq9xy--D4D0ywGVJAnGmbj-KR2",
+      3: "1DNCecFkzYFz9gBbLcSpaUF0fkFYsUZRM",
+      4: "1fkDhYcMR__7AtH7-i5rw_h6BcaiZKuW_",
+      5: "1il1Gg3XL0E3A3lnhvf5meRkn09eUJ_Ki",
+      6: "1YYdFML3tIS0yO1CgkobnVm-LMKx0tekQ",
+      7: "1GjmMnfdsxGZ_yln5pvBB5aaMcnMo6hvR",
+      8: "16J9QAd5WIUKYynSFk0GlRz0w_TNNWLeS",
+      9: "1rstiTDG_fZwpJLl5UQZrLzTBoJgRMP5Z",
+      10: "1YtIznNojnUC7dX7aUYW7U5mEjijyZyGy",
+      11: "1xS5Fmdguh4ItoJRzT1cZJ5z41inBj4tL",
+      12: "1RR65_KFUz3sMGMG2qJ-Us_-aiVubfXka",
+      13: "1c2NWKKyb8mCTGcNY7U-OEEd_Qsje2RJA",
+      14: "1L-tD6bE53AIjvrixO4YvGbd_P33BqAXR",
+      15: "1cqCUx6_7SM895G6UQ0o1NMncHedNEfve",
+      16: "1uqk3nDWfXU_E714EpwTmhtUH1u3HUl73",
+      17: "1XuzDggmQt4rEsfFB0THemONfoF-C2eB-",
+      18: "1U5akbjhp7G3d5Wdotousq723jxvz_cfO",
+      19: "1EcAs-dP53kYqYgn8Cz0xIiaaFZ0MUOQq",
+      20: "19MxHvlqL-ursFPnp8OzYDmk3vQqvOBPT",
+      21: "1mTmKu5WQf7rHQbpsHhNG0Uosr98vEDql",
+      22: "1t48XF-SV-qitJn87mHH9uhZEGjptqRFF",
+      23: "1HXqpxGTne2EmF_V31K1dMxPAsEHe7bm1",
+      24: "1TWFOsK8wix3VFjjSadlKxGRlTlY4wsw3",
+      25: "1_e61TP0FD4CmkH5e1b4BAUAyyS5iDzKD",
+      26: "17uencl5I_XJ8OGnThfDC9lktHUeCJQQe",
+      27: "16GpOD03ffz1nEDBYhbS4vJHaXCEsHcya",
+      28: "1Bo-gAZjZcgCo3wZQi8gN3Axg79AmUAes",
+      29: "1aTXvjygoG4eaUkJzoNyZrCaBkdyCYf9o",
+      30: "10W1xS1H9sV1jwlvI3IlGH15F0aPb4t7j",
+      31: "16U2-4ThnFW4SDx2StGbrqb9fm2m9sFC_",
+      32: "17Gysgp53MG8PVp2tCuH4dalZyQlg0o04",
+      33: "1FnCJE0PaMM77FpiQ-38ZzIv1vpn5heir",
+      34: "1Oom4-04VIvEnSbGqQbon0xvATPArlxl2",
+      35: "12wLFc3TX8G-Egdl4lAFIzTzLw91O7rW5",
+      36: "1A9otJHmxdrhf2QP0xf1nETTcd9PUhWj9",
+      37: "1oNLGSEqsq5x4nQB4AWe2oUR703ZwI1f6",
+      38: "1IMRGsbYMPRSmkvTN7cnrFYSqeGIk3HHt",
+      39: "1xtWOQSbPVWhcxC0RySQ7iJDfz032Szwr",
+      40: "1B6FzAkQhB6Vw4vK-rGgW-4mdvIx652YW",
+      41: "17hUpKliGdrXpeLmq4uMCjgzxdHrD-SHj",
+      42: "1HawvQYc4eYE9ONMIpqpLo-mVHqJGUVPA",
+      43: "1m5E0_P03LEXe6gfDtpwcftGkn3mfihDT",
+      44: "1xpdDtStPSlIwzv5i63NORibRvHkSbhU7",
+      45: "1Ji6zbn4d9qmpYjyXdfpYbYF8bSMqE5_f",
+      46: "1TiSlZVPVuT3h_3WEeSE4ezu-lx2iF9oT",
+      47: "13szKiFRUGni8EqAgaQcXSKvXo61gxgcn",
+      48: "1-3mXmzArIjf1AhpSHzQD_XED1_7Q4aU1",
+      49: "17y1flsP0TYjyAB9izX2TzZYzDs8XphLZ",
+      50: "1QDk6lYQJTtrU6PX3sk1PjfFutlKcBY1I"
     };
 
     function getDriveImageUrl(cardId) {
@@ -1441,7 +1488,7 @@
       deckMode = "drive";
       btnModeDrive.classList.add("active");
       btnModeFull.classList.remove("active");
-      setFeedback("Modo ativo: sorteando apenas entre as 3 cartas já hospedadas no Drive.");
+      setFeedback("Modo ativo: sorteando entre as 50 cartas já hospedadas no Drive.");
     });
 
     btnModeFull.addEventListener("click", () => {
@@ -1462,7 +1509,7 @@
     // Inicia com 1 consulente e já sorteia as 3 cartas do Drive para demonstração imediata
     players.push(createPlayer(0));
     drawReadingForPlayer(0);
-    setFeedback("Protótipo conectado às 3 cartas da sua pasta no Google Drive. Clique nas cartas para revelar.");
+    setFeedback("Protótipo conectado às 50 cartas da sua pasta no Google Drive. Clique nas cartas para revelar.");
   </script>
 </body>
 </html>
