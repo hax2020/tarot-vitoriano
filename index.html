@@ -820,4 +820,736 @@
           <select id="cloudSessionsSelect" class="cloud-select">
             <option value="">— Sessões na nuvem —</option>
           </select>
-          <butt
+          <button id="btnCloudLoad" class="btn-secondary btn-small" type="button">Carregar</button>
+          <button id="btnCloudRefresh" class="btn-secondary btn-small" type="button" title="Atualizar lista">Atualizar</button>
+        </div>
+      </div>
+
+      <div class="deck-mode-bar">
+        <div class="mode-switch" role="group" aria-label="Modo do baralho">
+          <button id="btnModeDrive" class="mode-btn active" type="button">Cartas no Drive (50)</button>
+          <button id="btnModeFull" class="mode-btn" type="button">Baralho Completo (78)</button>
+        </div>
+        <div class="table-feedback" id="tableFeedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <main id="playersBoard" class="players-board" aria-label="Leituras dos jogadores"></main>
+
+    <footer class="victorian-footer">
+      <p>Gabinete de Leituras &middot; MDCCCL</p>
+    </footer>
+  </div>
+
+  <div id="manualModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+      <h2 id="manualModalTitle">Inserir Lâmina</h2>
+      <p id="manualModalHint">
+        Insira um número de <strong>1 a 156</strong>.<br />
+        1–78 = normal &middot; 79–156 = invertida.
+      </p>
+
+      <form id="manualCardForm">
+        <label for="manualCardId" class="sr-only">Número da lâmina (1 a 156)</label>
+        <input
+          type="number"
+          id="manualCardId"
+          min="1"
+          max="156"
+          value="1"
+          inputmode="numeric"
+          required
+          aria-describedby="manualModalHint"
+        />
+
+        <div class="modal-actions">
+          <button id="btnConfirmManual" class="btn-primary" type="submit">Confirmar</button>
+          <button id="btnCancelManual" class="btn-secondary" type="button">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+
+    // =========================================================================
+    // 0. CONFIGURAÇÃO DA NUVEM (GOOGLE APPS SCRIPT)
+    // Cole aqui a URL gerada ao implantar o Apps Script como "App da Web"
+    // =========================================================================
+    const CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbyJ6J2cixfpB1G6BwlZQkZR-3PmkRj1GV3OIzP5sNJdw2M6LSQbv6DfSKbVbHGTuLA/exec";
+
+    function isCloudConfigured() {
+      return CLOUD_API_URL && CLOUD_API_URL.startsWith("https://script.google.com/");
+    }
+
+    async function cloudListSessions() {
+      if (!isCloudConfigured()) {
+        setFeedback("Configure a constante CLOUD_API_URL no código para ativar a nuvem.");
+        return;
+      }
+      setFeedback("Buscando sessões na nuvem...");
+      try {
+        const res = await fetch(`${CLOUD_API_URL}?action=list`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Erro ao listar.");
+
+        const select = document.getElementById("cloudSessionsSelect");
+        const current = select.value;
+        select.innerHTML = '<option value="">— Sessões na nuvem —</option>';
+
+        data.sessions.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s.name;
+          opt.textContent = s.updatedAt ? `${s.name} (${s.updatedAt})` : s.name;
+          select.appendChild(opt);
+        });
+
+        if (current) select.value = current;
+        setFeedback(`Lista atualizada: ${data.sessions.length} sessão(ões) encontrada(s).`);
+      } catch (err) {
+        setFeedback("Erro ao conectar na nuvem: " + err.message);
+      }
+    }
+
+    async function cloudSaveSession() {
+      if (!isCloudConfigured()) {
+        setFeedback("Configure a constante CLOUD_API_URL no código para salvar na nuvem.");
+        return;
+      }
+      const name = document.getElementById("sessionNameInput").value.trim() || "Sessão Principal";
+      setFeedback(`Salvando "${name}" na nuvem...`);
+
+      const payload = {
+        action: "save",
+        name,
+        state: {
+          deckMode,
+          players
+        }
+      };
+
+      try {
+        // text/plain evita bloqueio CORS preflight no Google Apps Script
+        const res = await fetch(CLOUD_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Erro ao salvar.");
+
+        setFeedback(`Sessão "${name}" salva na nuvem (${data.updatedAt}).`);
+        await cloudListSessions();
+        document.getElementById("cloudSessionsSelect").value = name;
+      } catch (err) {
+        setFeedback("Erro ao salvar na nuvem: " + err.message);
+      }
+    }
+
+    async function cloudLoadSession() {
+      if (!isCloudConfigured()) {
+        setFeedback("Configure a constante CLOUD_API_URL no código para carregar da nuvem.");
+        return;
+      }
+      const select = document.getElementById("cloudSessionsSelect");
+      const name = select.value;
+      if (!name) {
+        setFeedback("Selecione uma sessão na lista antes de carregar.");
+        return;
+      }
+
+      setFeedback(`Carregando "${name}" da nuvem...`);
+      try {
+        const res = await fetch(`${CLOUD_API_URL}?action=load&name=${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Sessão não encontrada.");
+
+        if (data.state && Array.isArray(data.state.players) && data.state.players.length > 0) {
+          deckMode = data.state.deckMode === "full" ? "full" : "drive";
+          players = data.state.players;
+
+          document.getElementById("btnModeDrive").classList.toggle("active", deckMode === "drive");
+          document.getElementById("btnModeFull").classList.toggle("active", deckMode === "full");
+          document.getElementById("sessionNameInput").value = name;
+
+          renderBoard();
+          setFeedback(`Sessão "${name}" carregada da nuvem (${data.updatedAt}).`);
+        } else {
+          throw new Error("Formato de sessão inválido.");
+        }
+      } catch (err) {
+        setFeedback("Erro ao carregar da nuvem: " + err.message);
+      }
+    }
+
+    // =========================================================================
+    // 1. MAPA DE IMAGENS NO GOOGLE DRIVE
+    // Conforme subir novas cartas (Cartas-4.png ... Cartas-78.png), adicione os
+    // IDs aqui. O protótipo já vem conectado às 3 cartas da sua pasta pública.
+    // =========================================================================
+    const DRIVE_IMAGE_IDS = {
+      1: "1LLTfhKj9fUdOSz6N2ZQw_jHoMf23REpY",
+      2: "1ptjRNaWq9xy--D4D0ywGVJAnGmbj-KR2",
+      3: "1DNCecFkzYFz9gBbLcSpaUF0fkFYsUZRM",
+      4: "1fkDhYcMR__7AtH7-i5rw_h6BcaiZKuW_",
+      5: "1il1Gg3XL0E3A3lnhvf5meRkn09eUJ_Ki",
+      6: "1YYdFML3tIS0yO1CgkobnVm-LMKx0tekQ",
+      7: "1GjmMnfdsxGZ_yln5pvBB5aaMcnMo6hvR",
+      8: "16J9QAd5WIUKYynSFk0GlRz0w_TNNWLeS",
+      9: "1rstiTDG_fZwpJLl5UQZrLzTBoJgRMP5Z",
+      10: "1YtIznNojnUC7dX7aUYW7U5mEjijyZyGy",
+      11: "1xS5Fmdguh4ItoJRzT1cZJ5z41inBj4tL",
+      12: "1RR65_KFUz3sMGMG2qJ-Us_-aiVubfXka",
+      13: "1c2NWKKyb8mCTGcNY7U-OEEd_Qsje2RJA",
+      14: "1L-tD6bE53AIjvrixO4YvGbd_P33BqAXR",
+      15: "1cqCUx6_7SM895G6UQ0o1NMncHedNEfve",
+      16: "1uqk3nDWfXU_E714EpwTmhtUH1u3HUl73",
+      17: "1XuzDggmQt4rEsfFB0THemONfoF-C2eB-",
+      18: "1U5akbjhp7G3d5Wdotousq723jxvz_cfO",
+      19: "1EcAs-dP53kYqYgn8Cz0xIiaaFZ0MUOQq",
+      20: "19MxHvlqL-ursFPnp8OzYDmk3vQqvOBPT",
+      21: "1mTmKu5WQf7rHQbpsHhNG0Uosr98vEDql",
+      22: "1t48XF-SV-qitJn87mHH9uhZEGjptqRFF",
+      23: "1HXqpxGTne2EmF_V31K1dMxPAsEHe7bm1",
+      24: "1TWFOsK8wix3VFjjSadlKxGRlTlY4wsw3",
+      25: "1_e61TP0FD4CmkH5e1b4BAUAyyS5iDzKD",
+      26: "17uencl5I_XJ8OGnThfDC9lktHUeCJQQe",
+      27: "16GpOD03ffz1nEDBYhbS4vJHaXCEsHcya",
+      28: "1Bo-gAZjZcgCo3wZQi8gN3Axg79AmUAes",
+      29: "1aTXvjygoG4eaUkJzoNyZrCaBkdyCYf9o",
+      30: "10W1xS1H9sV1jwlvI3IlGH15F0aPb4t7j",
+      31: "16U2-4ThnFW4SDx2StGbrqb9fm2m9sFC_",
+      32: "17Gysgp53MG8PVp2tCuH4dalZyQlg0o04",
+      33: "1FnCJE0PaMM77FpiQ-38ZzIv1vpn5heir",
+      34: "1Oom4-04VIvEnSbGqQbon0xvATPArlxl2",
+      35: "12wLFc3TX8G-Egdl4lAFIzTzLw91O7rW5",
+      36: "1A9otJHmxdrhf2QP0xf1nETTcd9PUhWj9",
+      37: "1oNLGSEqsq5x4nQB4AWe2oUR703ZwI1f6",
+      38: "1IMRGsbYMPRSmkvTN7cnrFYSqeGIk3HHt",
+      39: "1xtWOQSbPVWhcxC0RySQ7iJDfz032Szwr",
+      40: "1B6FzAkQhB6Vw4vK-rGgW-4mdvIx652YW",
+      41: "17hUpKliGdrXpeLmq4uMCjgzxdHrD-SHj",
+      42: "1HawvQYc4eYE9ONMIpqpLo-mVHqJGUVPA",
+      43: "1m5E0_P03LEXe6gfDtpwcftGkn3mfihDT",
+      44: "1xpdDtStPSlIwzv5i63NORibRvHkSbhU7",
+      45: "1Ji6zbn4d9qmpYjyXdfpYbYF8bSMqE5_f",
+      46: "1TiSlZVPVuT3h_3WEeSE4ezu-lx2iF9oT",
+      47: "13szKiFRUGni8EqAgaQcXSKvXo61gxgcn",
+      48: "1-3mXmzArIjf1AhpSHzQD_XED1_7Q4aU1",
+      49: "17y1flsP0TYjyAB9izX2TzZYzDs8XphLZ",
+      50: "1QDk6lYQJTtrU6PX3sk1PjfFutlKcBY1I"
+    };
+
+    function getDriveImageUrl(cardId) {
+      const fileId = DRIVE_IMAGE_IDS[cardId];
+      if (!fileId) return null;
+      return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
+    }
+
+    // =========================================================================
+    // 2. BARALHO COMPLETO DE 78 LÂMINAS (1–78)
+    // =========================================================================
+    const MAJOR_ARCANA = [
+      ["0", "O Louco", "Novos caminhos, impulso inocente, salto de fé diante do desconhecido.", "Imprudência, risco ignorado, hesitação paralisante."],
+      ["I", "O Mago", "Vontade focada, engenho, domínio das ferramentas e da matéria.", "Ilusão, manipulação, talento desperdiçado ou artifício falho."],
+      ["II", "A Sacerdotisa", "Segredo velado, intuição aguda, conhecimento guardado nas sombras.", "Verdade ocultada, ruído interior, mistério mal interpretado."],
+      ["III", "A Imperatriz", "Abundância, criação fértil, conforto sensorial e florescimento.", "Excesso, estagnação criativa, dependência sufocante."],
+      ["IV", "O Imperador", "Ordem, autoridade firme, estrutura e domínio racional.", "Tirania, rigidez inflexível, abuso de poder."],
+      ["V", "O Hierofante", "Tradição, doutrina, conselho solene e pacto institucional.", "Dogma vazio, rebeldia sem rumo, quebra de voto."],
+      ["VI", "Os Enamorados", "Escolha decisiva, aliança profunda, harmonia entre opostos.", "Conflito de lealdades, indecisão, tentação destrutiva."],
+      ["VII", "O Carro", "Avanço determinado, triunfo pela disciplina, controle das rédeas.", "Perda de rumo, ímpeto desgovernado, obstáculo brusco."],
+      ["VIII", "A Força", "Coragem serena, domínio dos instintos, firmeza compassiva.", "Dúvida interna, fúria mal contida, fraqueza momentânea."],
+      ["IX", "O Eremita", "Busca solitária, lanterna na névoa, sabedoria retirada.", "Isolamento amargo, recusa de auxílio, cegueira orgulhosa."],
+      ["X", "A Roda da Fortuna", "Virada do destino, ciclo inevitável, acaso favorável.", "Revés súbito, resistência à mudança, repetição de erros."],
+      ["XI", "A Justiça", "Equilíbrio, veredito imparcial, consequência exata dos atos.", "Desequilíbrio, parcialidade, dívida evitada."],
+      ["XII", "O Enforcado", "Pausa necessária, sacrifício consciente, visão invertida.", "Estagnação estéril, martírio inútil, resistência ao óbvio."],
+      ["XIII", "A Morte", "Encerramento definitivo, transmutação, fim de uma era.", "Apego ao que já findou, medo da ruína, transição arrastada."],
+      ["XIV", "A Temperança", "Alquimia paciente, medida justa, cura e conciliação.", "Descompasso, impaciência, mistura instável."],
+      ["XV", "O Diabo", "Amarra, desejo obsessivo, pacto sedutor e sombra material.", "Quebra de correntes, recusa da servidão, despertar áspero."],
+      ["XVI", "A Torre", "Ruptura súbita, queda de falsas muralhas, revelação brutal.", "Desabamento adiado, crise contida a alto custo."],
+      ["XVII", "A Estrela", "Esperança serena, orientação celeste, renovação da fé.", "Desencanto, perda de brilho, cansaço espiritual."],
+      ["XVIII", "A Lua", "Névoa, presságio onírico, ilusão e perigo oculto à noite.", "Dissipação do engano, medo exposto, segredo vindo à tona."],
+      ["XIX", "O Sol", "Clareza absoluta, vitalidade, êxito manifesto e verdade.", "Vaidade, atraso na vitória, brilho ofuscado."],
+      ["XX", "O Julgamento", "Chamado solene, despertar, prestação de contas e absolvição.", "Remorso paralisante, recusa do chamado, autocrítica cruel."],
+      ["XXI", "O Mundo", "Conclusão plena, síntese alcançada, fechamento do grande ciclo.", "Obra inacabada, fechamento pendente, retorno ao ponto anterior."]
+    ];
+
+    const SUITS = [
+      { name: "Paus", symbol: "&#9827;", up: "Ímpeto, ambição e ação ardente.", rev: "Atraso, dispersão ou excesso de ímpeto." },
+      { name: "Copas", symbol: "&#9829;", up: "Vínculo, emoção e pressentimento.", rev: "Desequilíbrio afetivo ou ilusão íntima." },
+      { name: "Espadas", symbol: "&#9824;", up: "Intelecto cortante, conflito e verdade fria.", rev: "Confusão mental, tensão contida ou palavra ferina." },
+      { name: "Ouros", symbol: "&#9830;", up: "Obra material, patrimônio e paciência prática.", rev: "Instabilidade material, apego ou cálculo falho." }
+    ];
+
+    const RANKS = [
+      ["Ás", "I"], ["Dois", "II"], ["Três", "III"], ["Quatro", "IV"],
+      ["Cinco", "V"], ["Seis", "VI"], ["Sete", "VII"], ["Oito", "VIII"],
+      ["Nove", "IX"], ["Dez", "X"], ["Valete", "V"], ["Cavaleiro", "C"],
+      ["Rainha", "D"], ["Rei", "R"]
+    ];
+
+    const DECK = [];
+
+    MAJOR_ARCANA.forEach(([numeral, name, up, rev], idx) => {
+      DECK.push({
+        id: idx + 1,
+        numeral,
+        name,
+        sigil: "&#10022;",
+        up,
+        rev
+      });
+    });
+
+    let nextId = 23;
+    SUITS.forEach((suit) => {
+      RANKS.forEach(([rankName, numeral]) => {
+        DECK.push({
+          id: nextId++,
+          numeral,
+          name: `${rankName} de ${suit.name}`,
+          sigil: suit.symbol,
+          up: `${suit.up} (${rankName} de ${suit.name}).`,
+          rev: `${suit.rev} (${rankName} de ${suit.name} invertido).`
+        });
+      });
+    });
+
+    function getCardById(id) {
+      return DECK[id - 1];
+    }
+
+    // =========================================================================
+    // 3. ESTADO DA MESA
+    // =========================================================================
+    const MAX_PLAYERS = 5;
+    const SLOT_ROMAN = ["I", "II", "III", "IV", "V"];
+
+    let deckMode = "drive"; // "drive" (apenas cartas com imagem) | "full" (78)
+    let players = [];
+    let manualTarget = null;
+
+    function createPlayer(index) {
+      const defaultCount = deckMode === "drive" ? 3 : 3;
+      return {
+        name: `Consulente ${index + 1}`,
+        question: "",
+        cardCount: defaultCount,
+        slots: Array.from({ length: defaultCount }, () => null)
+      };
+    }
+
+    function getAvailableCardIds() {
+      if (deckMode === "drive") {
+        return Object.keys(DRIVE_IMAGE_IDS).map(Number).sort((a, b) => a - b);
+      }
+      return DECK.map((c) => c.id);
+    }
+
+    function setFeedback(msg) {
+      document.getElementById("tableFeedback").textContent = msg;
+    }
+
+    // =========================================================================
+    // 4. AÇÕES DOS JOGADORES E LÂMINAS
+    // =========================================================================
+    function addPlayer() {
+      if (players.length >= MAX_PLAYERS) {
+        setFeedback("A mesa comporta no máximo 5 consulentes.");
+        return;
+      }
+      players.push(createPlayer(players.length));
+      setFeedback(`Consulente ${players.length} adicionado à mesa.`);
+      renderBoard();
+    }
+
+    function removeLastPlayer() {
+      if (players.length <= 1) {
+        setFeedback("É necessário manter ao menos 1 consulente na mesa.");
+        return;
+      }
+      const removed = players.pop();
+      setFeedback(`${removed.name} removido da mesa.`);
+      renderBoard();
+    }
+
+    function clearTable() {
+      players.forEach((p) => {
+        p.slots = Array.from({ length: p.cardCount }, () => null);
+      });
+      setFeedback("Todas as lâminas da mesa foram recolhidas.");
+      renderBoard();
+    }
+
+    function updateCardCount(playerIdx, rawValue) {
+      const count = Math.max(1, Math.min(5, parseInt(rawValue, 10) || 1));
+      const p = players[playerIdx];
+      p.cardCount = count;
+      while (p.slots.length < count) p.slots.push(null);
+      if (p.slots.length > count) p.slots = p.slots.slice(0, count);
+      renderBoard();
+    }
+
+    function drawReadingForPlayer(playerIdx) {
+      const p = players[playerIdx];
+      const pool = [...getAvailableCardIds()];
+
+      // Embaralha Fisher-Yates
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const drawnCount = Math.min(p.cardCount, pool.length);
+      p.slots = Array.from({ length: p.cardCount }, (_, idx) => {
+        if (idx >= drawnCount) return null;
+        return {
+          cardId: pool[idx],
+          inverted: Math.random() < 0.5,
+          revealed: false
+        };
+      });
+
+      if (drawnCount < p.cardCount) {
+        setFeedback(
+          `Sorteadas ${drawnCount} lâminas do Drive para ${p.name}. Troque para "Baralho Completo (78)" para preencher até 5 slots.`
+        );
+      } else {
+        setFeedback(`Leitura sorteada para ${p.name}. Clique nas cartas ou em "Revelar Todas".`);
+      }
+      renderBoard();
+    }
+
+    function revealAllForPlayer(playerIdx) {
+      const p = players[playerIdx];
+      let changed = false;
+      p.slots.forEach((slot) => {
+        if (slot && !slot.revealed) {
+          slot.revealed = true;
+          changed = true;
+        }
+      });
+      if (changed) {
+        setFeedback(`Lâminas de ${p.name} reveladas.`);
+        renderBoard();
+      } else {
+        setFeedback(`Não há lâminas ocultas para revelar em ${p.name}.`);
+      }
+    }
+
+    function clearPlayerReading(playerIdx) {
+      const p = players[playerIdx];
+      p.slots = Array.from({ length: p.cardCount }, () => null);
+      setFeedback(`Leitura de ${p.name} limpa.`);
+      renderBoard();
+    }
+
+    function toggleSlotReveal(playerIdx, slotIdx) {
+      const slot = players[playerIdx].slots[slotIdx];
+      if (!slot) return;
+      slot.revealed = !slot.revealed;
+      renderBoard();
+    }
+
+    function drawSingleSlot(playerIdx, slotIdx) {
+      const p = players[playerIdx];
+      const used = new Set(
+        p.slots
+          .map((s, idx) => (s && idx !== slotIdx ? s.cardId : null))
+          .filter(Boolean)
+      );
+      let pool = getAvailableCardIds().filter((id) => !used.has(id));
+      if (pool.length === 0) {
+        pool = getAvailableCardIds();
+      }
+      const chosenId = pool[Math.floor(Math.random() * pool.length)];
+      p.slots[slotIdx] = {
+        cardId: chosenId,
+        inverted: Math.random() < 0.5,
+        revealed: true
+      };
+      setFeedback(`Lâmina ${SLOT_ROMAN[slotIdx]} sorteada para ${p.name}.`);
+      renderBoard();
+    }
+
+    // =========================================================================
+    // 5. MODAL DE INSERÇÃO MANUAL (1–156)
+    // =========================================================================
+    const manualModal = document.getElementById("manualModal");
+    const manualInput = document.getElementById("manualCardId");
+    const manualForm = document.getElementById("manualCardForm");
+
+    function openManualModal(playerIdx, slotIdx) {
+      manualTarget = { playerIdx, slotIdx };
+      const existing = players[playerIdx].slots[slotIdx];
+      if (existing) {
+        manualInput.value = existing.inverted ? existing.cardId + 78 : existing.cardId;
+      } else {
+        manualInput.value = 1;
+      }
+      manualModal.classList.remove("hidden");
+      manualModal.setAttribute("aria-hidden", "false");
+      setTimeout(() => {
+        manualInput.focus();
+        manualInput.select();
+      }, 20);
+    }
+
+    function closeManualModal() {
+      manualModal.classList.add("hidden");
+      manualModal.setAttribute("aria-hidden", "true");
+      manualTarget = null;
+    }
+
+    manualForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!manualTarget) return;
+      const raw = parseInt(manualInput.value, 10);
+      if (isNaN(raw) || raw < 1 || raw > 156) {
+        setFeedback("Insira um número válido entre 1 e 156.");
+        return;
+      }
+      const inverted = raw > 78;
+      const cardId = inverted ? raw - 78 : raw;
+      const { playerIdx, slotIdx } = manualTarget;
+      players[playerIdx].slots[slotIdx] = {
+        cardId,
+        inverted,
+        revealed: true
+      };
+      const card = getCardById(cardId);
+      setFeedback(
+        `Inserida a lâmina ${card.name} (${inverted ? "Invertida" : "Normal"}) para ${players[playerIdx].name}.`
+      );
+      closeManualModal();
+      renderBoard();
+    });
+
+    document.getElementById("btnCancelManual").addEventListener("click", closeManualModal);
+    manualModal.addEventListener("click", (e) => {
+      if (e.target === manualModal) closeManualModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !manualModal.classList.contains("hidden")) {
+        closeManualModal();
+      }
+    });
+
+    // =========================================================================
+    // 6. RENDERIZAÇÃO
+    // =========================================================================
+    function buildCardFrontMarkup(card) {
+      const imgUrl = getDriveImageUrl(card.id);
+      if (imgUrl) {
+        return `
+          <img
+            src="${imgUrl}"
+            alt="${card.name}"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="card-fallback" style="display:none;">
+            <div class="card-fallback-num">${card.numeral}</div>
+            <div class="card-fallback-sigil">${card.sigil}</div>
+            <div class="card-fallback-note">Falha ao carregar imagem do Drive</div>
+            <div class="card-fallback-title">${card.name}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="card-fallback">
+          <div class="card-fallback-num">${card.numeral}</div>
+          <div class="card-fallback-sigil">${card.sigil}</div>
+          <div class="card-fallback-note">Lâmina #${card.id} &middot; sem imagem no Drive</div>
+          <div class="card-fallback-title">${card.name}</div>
+        </div>
+      `;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("playersBoard");
+      board.innerHTML = "";
+
+      document.getElementById("btnAddPlayer").disabled = players.length >= MAX_PLAYERS;
+      document.getElementById("btnRemovePlayer").disabled = players.length <= 1;
+
+      players.forEach((player, pIdx) => {
+        const panel = document.createElement("article");
+        panel.className = "player-panel";
+
+        const questionText = player.question.trim()
+          ? `Questão: "${player.question.trim()}"`
+          : "Nenhuma questão registrada.";
+
+        panel.innerHTML = `
+          <div class="player-panel-top">
+            <div>
+              <h3 class="player-title">${escapeHtml(player.name)}</h3>
+              <p class="player-subtitle">${escapeHtml(questionText)}</p>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <div class="input-group">
+              <label for="playerName-${pIdx}">Nome do Consulente</label>
+              <input id="playerName-${pIdx}" type="text" value="${escapeAttr(player.name)}" placeholder="Ex.: Arthur Pendelton" />
+            </div>
+            <div class="input-group">
+              <label for="playerQuestion-${pIdx}">Questão ou Presságio</label>
+              <input id="playerQuestion-${pIdx}" type="text" value="${escapeAttr(player.question)}" placeholder="O que se oculta nas brumas?" />
+            </div>
+            <div class="input-group">
+              <label for="playerCount-${pIdx}">Lâminas (1–5)</label>
+              <input id="playerCount-${pIdx}" type="number" min="1" max="5" value="${player.cardCount}" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="player-actions">
+            <button class="btn-primary" type="button" data-action="draw-all">Sortear Leitura</button>
+            <button class="btn-secondary" type="button" data-action="reveal-all">Revelar Todas</button>
+            <button class="btn-secondary" type="button" data-action="clear-player">Limpar Leitura</button>
+          </div>
+
+          <div class="cards-board"></div>
+        `;
+
+        // Eventos dos inputs do jogador
+        panel.querySelector(`#playerName-${pIdx}`).addEventListener("input", (e) => {
+          player.name = e.target.value || `Consulente ${pIdx + 1}`;
+          panel.querySelector(".player-title").textContent = player.name;
+        });
+
+        panel.querySelector(`#playerQuestion-${pIdx}`).addEventListener("input", (e) => {
+          player.question = e.target.value;
+          panel.querySelector(".player-subtitle").textContent = player.question.trim()
+            ? `Questão: "${player.question.trim()}"`
+            : "Nenhuma questão registrada.";
+        });
+
+        panel.querySelector(`#playerCount-${pIdx}`).addEventListener("change", (e) => {
+          updateCardCount(pIdx, e.target.value);
+        });
+
+        panel.querySelector('[data-action="draw-all"]').addEventListener("click", () => drawReadingForPlayer(pIdx));
+        panel.querySelector('[data-action="reveal-all"]').addEventListener("click", () => revealAllForPlayer(pIdx));
+        panel.querySelector('[data-action="clear-player"]').addEventListener("click", () => clearPlayerReading(pIdx));
+
+        // Slots de cartas
+        const cardsBoard = panel.querySelector(".cards-board");
+        player.slots.forEach((slot, sIdx) => {
+          const slotEl = document.createElement("div");
+          slotEl.className = "card-slot";
+
+          const card = slot ? getCardById(slot.cardId) : null;
+          let stateClass = "is-empty";
+          if (slot) {
+            stateClass = slot.revealed
+              ? (slot.inverted ? "revealed-inverted" : "revealed-normal")
+              : "";
+          }
+
+          const cardName = slot && slot.revealed ? card.name : (slot ? "Lâmina Oculta" : "Aguardando Lâmina");
+          const cardState = slot && slot.revealed
+            ? (slot.inverted ? "Invertida" : "Normal")
+            : (slot ? "Clique na carta para revelar" : "—");
+          const cardStateClass = slot && slot.revealed && !slot.inverted ? "is-normal" : "";
+          const cardDesc = slot && slot.revealed
+            ? (slot.inverted ? card.rev : card.up)
+            : (slot ? "A lâmina repousa voltada para baixo sobre o veludo." : "Sorteie ou insira manualmente uma lâmina.");
+
+          slotEl.innerHTML = `
+            <div class="slot-header">Lâmina ${SLOT_ROMAN[sIdx]}</div>
+
+            <div class="card-container ${stateClass}" title="${slot ? 'Clique para virar a lâmina' : 'Slot vazio'}">
+              <div class="card-inner">
+                <div class="card-face card-back">
+                  <div class="card-back-inner">
+                    <div class="card-back-emblem">&#9788;</div>
+                    <div class="card-back-label">Oráculo</div>
+                  </div>
+                </div>
+                <div class="card-face card-front">
+                  ${card ? buildCardFrontMarkup(card) : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="card-info">
+              <div class="card-name">${escapeHtml(cardName)}</div>
+              <div class="card-state ${cardStateClass}">${escapeHtml(cardState)}</div>
+              <div class="card-desc">${escapeHtml(cardDesc)}</div>
+            </div>
+
+            <div class="slot-actions">
+              <button class="btn-secondary btn-small" type="button" data-slot-action="flip" ${slot ? "" : "disabled"}>
+                ${slot && slot.revealed ? "Ocultar" : "Virar"}
+              </button>
+              <button class="btn-secondary btn-small" type="button" data-slot-action="draw">Sortear</button>
+              <button class="btn-secondary btn-small" type="button" data-slot-action="manual">Manual</button>
+            </div>
+          `;
+
+          slotEl.querySelector(".card-container").addEventListener("click", () => toggleSlotReveal(pIdx, sIdx));
+          slotEl.querySelector('[data-slot-action="flip"]').addEventListener("click", () => toggleSlotReveal(pIdx, sIdx));
+          slotEl.querySelector('[data-slot-action="draw"]').addEventListener("click", () => drawSingleSlot(pIdx, sIdx));
+          slotEl.querySelector('[data-slot-action="manual"]').addEventListener("click", () => openManualModal(pIdx, sIdx));
+
+          cardsBoard.appendChild(slotEl);
+        });
+
+        board.appendChild(panel);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // 7. INICIALIZAÇÃO
+    // =========================================================================
+    document.getElementById("btnAddPlayer").addEventListener("click", addPlayer);
+    document.getElementById("btnRemovePlayer").addEventListener("click", removeLastPlayer);
+    document.getElementById("btnClearTable").addEventListener("click", clearTable);
+
+    const btnModeDrive = document.getElementById("btnModeDrive");
+    const btnModeFull = document.getElementById("btnModeFull");
+
+    btnModeDrive.addEventListener("click", () => {
+      deckMode = "drive";
+      btnModeDrive.classList.add("active");
+      btnModeFull.classList.remove("active");
+      setFeedback("Modo ativo: sorteando entre as 50 cartas já hospedadas no Drive.");
+    });
+
+    btnModeFull.addEventListener("click", () => {
+      deckMode = "full";
+      btnModeFull.classList.add("active");
+      btnModeDrive.classList.remove("active");
+      setFeedback("Modo ativo: baralho completo de 78 lâminas (cartas sem imagem usam moldura tipográfica).");
+    });
+
+    document.getElementById("btnCloudSave").addEventListener("click", cloudSaveSession);
+    document.getElementById("btnCloudLoad").addEventListener("click", cloudLoadSession);
+    document.getElementById("btnCloudRefresh").addEventListener("click", cloudListSessions);
+
+    if (isCloudConfigured()) {
+      cloudListSessions();
+    }
+
+    // Inicia com 1 consulente e já sorteia as 3 cartas do Drive para demonstração imediata
+    players.push(createPlayer(0));
+    drawReadingForPlayer(0);
+    setFeedback("Protótipo conectado às 50 cartas da sua pasta no Google Drive. Clique nas cartas para revelar.");
+  </script>
+</body>
+</html>
